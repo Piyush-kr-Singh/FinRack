@@ -8,8 +8,10 @@ export function Sidebar({
   view,
   sections,
   profileMeta,
+  showInstall,
   onNav,
   onAddSection,
+  onInstallApp,
   onLockOrSignOut,
 }) {
   const navItem = (targetView, iconEl, label, extra = null) => (
@@ -66,6 +68,18 @@ export function Sidebar({
         <div style={{ flex: 1 }} />
         <div className="nav-label">Account</div>
         {navItem('settings', <Icon name="settings" />, 'Settings')}
+        {showInstall ? (
+          <button
+            type="button"
+            className="nav-item"
+            style={{ width: '100%', textAlign: 'left', border: 0, background: 'transparent' }}
+            onClick={onInstallApp}
+          >
+            <Icon name="smartphone" />
+            <span className="label">Install app</span>
+            <span className="meta">App</span>
+          </button>
+        ) : null}
       </nav>
       <div className="side-foot">
         <div className="me">

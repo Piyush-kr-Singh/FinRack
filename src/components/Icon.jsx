@@ -114,6 +114,12 @@ export function Icon({ name, cls: extra = '' }) {
         <circle cx="12" cy="12" r="3" />
       </>
     ),
+    smartphone: (
+      <>
+        <rect x="6" y="2" width="12" height="20" rx="2.5" />
+        <path d="M12 18h.01" />
+      </>
+    ),
   };
 
   return (

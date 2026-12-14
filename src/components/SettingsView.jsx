@@ -10,6 +10,7 @@ export function SettingsView({
   profileMeta,
   baseCur,
   theme,
+  pwa,
   onRenameProfile,
   onSetBase,
   onSetTheme,
@@ -24,6 +25,8 @@ export function SettingsView({
   onImport,
   onRefreshFx,
   onClearFx,
+  onInstallApp,
+  onApplyUpdate,
   onDeleteProfile,
 }) {
   const lb = data.lastBackup ? fmtDate(data.lastBackup.slice(0, 10)) : 'never';
@@ -162,6 +165,59 @@ export function SettingsView({
                 <div className="c">
                   <button type="button" className="btn sm" onClick={onLock}>
                     <Icon name="lock" cls="sm" /> Lock
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="card">
+            <div className="card-head">
+              <h3>Mobile &amp; desktop app</h3>
+              {pwa?.isInstalled ? (
+                <span className="pill gain">Installed</span>
+              ) : pwa?.canInstall ? (
+                <span className="pill gain">Ready to install</span>
+              ) : (
+                <span className="pill flat">PWA</span>
+              )}
+            </div>
+            <div className="set-row">
+              <div className="t">
+                <b>Install FinRack</b>
+                <span>
+                  {pwa?.isInstalled
+                    ? 'Running in standalone app mode on this device.'
+                    : pwa?.canInstall
+                      ? 'Add FinRack to your home screen or desktop for full-screen app access.'
+                      : pwa?.isIos
+                        ? 'In Safari on iPhone or iPad, tap Share → Add to Home Screen.'
+                        : 'Install from your browser menu (Add to Home screen / Install app) when served over HTTPS.'}
+                </span>
+              </div>
+              <div className="c">
+                {pwa?.isInstalled ? (
+                  <span className="muted sm">Installed</span>
+                ) : pwa?.canInstall ? (
+                  <button type="button" className="btn sm primary" onClick={onInstallApp}>
+                    <Icon name="smartphone" cls="sm" /> Install app
+                  </button>
+                ) : (
+                  <button type="button" className="btn sm" onClick={onInstallApp}>
+                    <Icon name="smartphone" cls="sm" /> How to install
+                  </button>
+                )}
+              </div>
+            </div>
+            {pwa?.updateAvailable ? (
+              <div className="set-row">
+                <div className="t">
+                  <b>App update ready</b>
+                  <span>A newer version of FinRack has been downloaded.</span>
+                </div>
+                <div className="c">
+                  <button type="button" className="btn sm primary" onClick={onApplyUpdate}>
+                    <Icon name="refresh" cls="sm" /> Reload to update
                   </button>
                 </div>
               </div>

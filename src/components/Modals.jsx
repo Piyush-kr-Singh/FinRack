@@ -902,3 +902,48 @@ export function ImportModal({
     </Modal>
   );
 }
+
+export function InstallGuideModal({ isIos, onClose }) {
+  return (
+    <Modal
+      title="Install FinRack on your phone"
+      sub={isIos ? 'iPhone & iPad (Safari)' : 'Mobile & desktop browser'}
+      onClose={onClose}
+      foot={
+        <button type="button" className="btn primary" onClick={onClose}>
+          Got it
+        </button>
+      }
+    >
+      {isIos ? (
+        <div className="stack" style={{ gap: '12px', fontSize: '13.5px', color: 'var(--text-2)' }}>
+          <p>Install FinRack to your Home Screen so it launches full-screen like a native app:</p>
+          <ol style={{ margin: 0, paddingLeft: '20px', display: 'grid', gap: '8px' }}>
+            <li>
+              Open this page in <b>Safari</b> and tap the <b>Share</b> button in the toolbar.
+            </li>
+            <li>
+              Scroll down and tap <b>Add to Home Screen</b>.
+            </li>
+            <li>
+              Tap <b>Add</b> in the top-right corner.
+            </li>
+          </ol>
+        </div>
+      ) : (
+        <div className="stack" style={{ gap: '12px', fontSize: '13.5px', color: 'var(--text-2)' }}>
+          <p>You can install FinRack as an app directly from your browser menu:</p>
+          <ol style={{ margin: 0, paddingLeft: '20px', display: 'grid', gap: '8px' }}>
+            <li>
+              Open your browser menu (<b>⋮</b> on Android Chrome, or the address bar install icon on
+              desktop).
+            </li>
+            <li>
+              Choose <b>Install app</b> or <b>Add to Home screen</b>.
+            </li>
+          </ol>
+        </div>
+      )}
+    </Modal>
+  );
+}

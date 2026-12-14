@@ -1,4 +1,10 @@
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+} from 'firebase/auth';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AggregationView } from './components/AggregationView';
 import { DashboardView } from './components/DashboardView';
@@ -9,6 +15,7 @@ import {
   HistoryDeleteModal,
   HistoryViewModal,
   ImportModal,
+  InstallGuideModal,
   PassModal,
   PassPromptModal,
   RenameModal,
@@ -49,6 +56,7 @@ import {
   seedHistory,
 } from './utils/portfolio';
 import { getUI, LS, saveUI, setStorageErrorHandler } from './utils/storage';
+import { applyPwaUpdate, promptInstall, syncThemeColor, usePwa } from './utils/pwa';
 
 function applyThemeAttr(theme) {
   if (theme === 'light' || theme === 'dark') {
@@ -118,6 +126,19 @@ export default function App() {
   }, []);
 
   const isDark = ui.theme === 'dark' || (ui.theme === 'system' && sysDark);
+  const pwa = usePwa();
+  const updateNotifiedRef = useRef(false);
+
+  useEffect(() => {
+    syncThemeColor(isDark);
+  }, [isDark]);
+
+  useEffect(() => {
+    if (pwa.updateAvailable && !updateNotifiedRef.current) {
+      updateNotifiedRef.current = true;
+      toast('App update ready — open Settings to reload', 'ok', 5000);
+    }
+  }, [pwa.updateAvailable, toast]);
 
   const updateUI = useCallback(patch => {
     setUi(prev => {
@@ -249,6 +270,12 @@ export default function App() {
       setAuthError(err.message);
     });
 
+    getRedirectResult(auth).catch(err => {
+      if (err?.code !== 'auth/popup-closed-by-user') {
+        setAuthError(err.message);
+      }
+    });
+
     const unsubscribe = onAuthStateChanged(
       auth,
       currentUser => {
@@ -328,11 +355,34 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
+      if (
+        err.code === 'auth/popup-blocked' ||
+        err.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+        } catch (redirectErr) {
+          setAuthError(redirectErr.message);
+        }
+        return;
+      }
       if (err.code !== 'auth/popup-closed-by-user') {
         setAuthError(err.message);
       }
     }
   }, []);
+
+  const handleInstallApp = useCallback(async () => {
+    setSidebarOpen(false);
+    if (pwa.canInstall) {
+      const outcome = await promptInstall();
+      if (outcome === 'accepted') {
+        toast('FinRack installed!');
+      }
+      return;
+    }
+    setModal({ type: 'installGuide', props: { isIos: pwa.isIos } });
+  }, [pwa.canInstall, pwa.isIos, toast]);
 
   const handleSignOut = useCallback(async () => {
     setModal(null);
@@ -916,6 +966,9 @@ export default function App() {
         />
       );
     }
+    if (modal.type === 'installGuide') {
+      return <InstallGuideModal isIos={modal.props.isIos} onClose={close} />;
+    }
     return null;
   };
 
@@ -929,7 +982,9 @@ export default function App() {
           authError={authError}
           loadingMessage={loadingMessage}
           isDark={isDark}
+          canInstall={!pwa.isInstalled && pwa.canInstall}
           onToggleTheme={toggleTheme}
+          onInstallApp={handleInstallApp}
           onSignInWithGoogle={handleSignInWithGoogle}
           onSignOut={handleSignOut}
           onUnlock={handleUnlock}
@@ -967,8 +1022,10 @@ export default function App() {
             view={view}
             sections={data.sections}
             profileMeta={profileMeta || {}}
+            showInstall={!pwa.isInstalled && (pwa.canInstall || pwa.isIos)}
             onNav={go}
             onAddSection={() => openSectionModal(null)}
+            onInstallApp={handleInstallApp}
             onLockOrSignOut={() => {
               if (profileMeta?.enc) lockPortfolio();
               else handleSignOut();
@@ -1026,6 +1083,7 @@ export default function App() {
                   profileMeta={profileMeta || {}}
                   baseCur={baseCur}
                   theme={ui.theme}
+                  pwa={pwa}
                   onRenameProfile={() => setModal({ type: 'rename', props: {} })}
                   onSetBase={cur =>
                     saveOnly({ ...data, settings: { ...data.settings, base: cur } })
@@ -1052,6 +1110,8 @@ export default function App() {
                     toast('Rate cache cleared');
                     loadTodayFx();
                   }}
+                  onInstallApp={handleInstallApp}
+                  onApplyUpdate={applyPwaUpdate}
                   onDeleteProfile={handleDeleteCloudData}
                 />
               ) : activeSection ? (

@@ -44,6 +44,7 @@ export function Gate({
   authError,
   loadingMessage,
   isDark,
+  canInstall,
   onToggleTheme,
   onSignInWithGoogle,
   onSignOut,
@@ -52,6 +53,7 @@ export function Gate({
   onImport,
   onForgot,
   onRetryLoad,
+  onInstallApp,
 }) {
   const [pass, setPass] = useState('');
   const [name, setName] = useState(user?.displayName || '');
@@ -382,6 +384,13 @@ export function Gate({
         <div className="gate-foot">
           <Icon name="shield" cls="sm" /> Firebase Auth · Cloud synced · Optional AES-256 passcode
         </div>
+        {canInstall ? (
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '12px' }}>
+            <button type="button" className="btn sm" onClick={onInstallApp}>
+              <Icon name="smartphone" cls="sm" /> Install FinRack app
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );
