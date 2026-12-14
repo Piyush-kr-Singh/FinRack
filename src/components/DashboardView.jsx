@@ -92,33 +92,6 @@ export function DashboardView({
         </div>
       </div>
 
-      {!data.holdings.length ? (
-        <div className="card">
-          <div className="empty">
-            <div className="ico">
-              <Icon name="trend" />
-            </div>
-            <h3>Add your first values</h3>
-            <p>
-              For each section, enter the total invested and current value as of today. Values are
-              converted at the USD/INR rate on that date.
-            </p>
-            <div className="actions">
-              {data.sections.slice(0, 4).map(s => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="btn sm"
-                  onClick={() => onUpdateValues(s.id)}
-                >
-                  <Icon name="plus" cls="sm" /> {s.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       <div className="g-hero">
         <div className="hero">
           <div className="hero-top">
@@ -306,6 +279,33 @@ export function DashboardView({
           </div>
         </div>
       </div>
+
+      {!data.holdings.length ? (
+        <div className="card">
+          <div className="empty">
+            <div className="ico">
+              <Icon name="trend" />
+            </div>
+            <h3>Add your first values</h3>
+            <p>
+              For each section, enter the total invested and current value as of today. Values are
+              converted at the USD/INR rate on that date.
+            </p>
+            <div className="actions">
+              {data.sections.slice(0, 4).map(s => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="btn sm"
+                  onClick={() => onUpdateValues(s.id)}
+                >
+                  <Icon name="plus" cls="sm" /> {s.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
