@@ -95,6 +95,7 @@ export default function App() {
   const saveChainRef = useRef(Promise.resolve());
   const lastSyncedJsonRef = useRef('');
   const userRef = useRef(null);
+  const skipRestoreScrollRef = useRef(false);
   userRef.current = user;
 
   const toast = useCallback((msg, type = 'ok', ms = 3200) => {
@@ -124,6 +125,38 @@ export default function App() {
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
+
+  // Lock background page scroll while mobile sidebar drawer is open
+  useEffect(() => {
+    if (!sidebarOpen || !data) return;
+    const mq = window.matchMedia?.('(max-width: 960px)');
+    const onMqChange = e => {
+      if (!e.matches) setSidebarOpen(false);
+    };
+    mq?.addEventListener?.('change', onMqChange);
+
+    const onKeyDown = e => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.classList.add('scroll-locked');
+    document.body.style.top = `-${scrollY}px`;
+
+    return () => {
+      mq?.removeEventListener?.('change', onMqChange);
+      window.removeEventListener('keydown', onKeyDown);
+      document.documentElement.classList.remove('scroll-locked');
+      document.body.style.top = '';
+      if (skipRestoreScrollRef.current) {
+        skipRestoreScrollRef.current = false;
+        window.scrollTo({ top: 0 });
+      } else {
+        window.scrollTo(0, scrollY);
+      }
+    };
+  }, [sidebarOpen]);
 
   const isDark = ui.theme === 'dark' || (ui.theme === 'system' && sysDark);
   const pwa = usePwa();
@@ -386,6 +419,7 @@ export default function App() {
 
   const handleSignOut = useCallback(async () => {
     setModal(null);
+    setSidebarOpen(false);
     keyRef.current = null;
     saltRef.current = null;
     encryptedEnvelopeRef.current = null;
@@ -454,6 +488,7 @@ export default function App() {
 
   const lockPortfolio = useCallback(() => {
     setModal(null);
+    setSidebarOpen(false);
     setView('dashboard');
     keyRef.current = null;
     saltRef.current = null;
@@ -541,9 +576,15 @@ export default function App() {
   );
 
   const go = useCallback(targetView => {
+    skipRestoreScrollRef.current = true;
     setView(targetView);
-    setSidebarOpen(false);
-    window.scrollTo({ top: 0 });
+    setSidebarOpen(prev => {
+      if (!prev) {
+        skipRestoreScrollRef.current = false;
+        window.scrollTo({ top: 0 });
+      }
+      return false;
+    });
   }, []);
 
   const exportBackup = useCallback(
